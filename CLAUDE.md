@@ -94,10 +94,12 @@ Template: **ID · description · steps to reproduce · expected vs actual · cau
 | INC-03 | A grid of only 1s is reported as "solved" in 1 try | Given numbers are never checked against Sudoku rules | Open |
 | INC-04 | A puzzle with two 5s in one row runs 1,000,000 attempts, then crashes with `TooManyTries` | Same root cause as INC-03 | Open |
 | INC-05 | An unsolvable puzzle prints "Finished in … in None tries" with no error message | Solver returns `None`; the caller doesn't handle it | Open |
-| INC-06 | A valid puzzle written with spaces (`0 0 0 5 …`) is rejected as `InvalidGridItem` | `sudoku_game.py:37` `row.join(row.split())` uses the row itself as separator (confirmed by reading the code); `"".join(...)` was meant | Open (candidate fix) |
+| INC-06 | A valid puzzle written with spaces (`0 0 0 5 …`) is rejected as `InvalidGridItem` | `sudoku_game.py:37` `row.join(row.split())` uses the row itself as separator (confirmed by reading the code); `"".join(...)` was meant | Open (candidate fix). **Re-reproduced 2026-11-29 by Defne** (Role A experiment E3): generated easy puzzle saved with spaces → `InvalidGridItem invalid literal for int() with base 10: ' '`. See `docs/role_a_exploration.md` |
+| INC-07 | A puzzle file with the wrong number of rows (8 instead of 9) is rejected, but the user sees a raw Python traceback ending in `CustomException: InvalidGridShape`, with no plain message saying what is wrong or how to fix it. Found 2026-11-29 by Defne (E2a) | `_validate_grid_shape` (`sudoku_game.py:47`) raises the exception and `main()` does not catch it | Open. Validation issue (correct rejection, poor usability), not a wrong result |
+| INC-08 | `-p` accepts any value silently: `-p banana` is treated as True and the grid is prettified, whereas `-l banana` is rejected with "invalid choice". Found 2026-11-29 by Defne (E4) | `-p` is parsed by hand: only `no`/`false`/`f`/`n`/`0` mean False, everything else means True (`sudoku_game.py:108`); `-l` uses argparse `choices` | Open. Inconsistent input validation between options |
 | Note | The latest upstream commit claims a solver speed-up (list → set in the unknowns count), but tries were identical on three puzzles | `solver.py:86` counts zeros in a *set*, so the count is always 1 and the queue priority never changes (see PLAN.md §3) | Discuss in report |
 
-INC-03 to INC-06 were found during project selection. Each must be **re-reproduced on our own machines** before it goes in the report.
+INC-03 to INC-06 were found during project selection. Each must be **re-reproduced on our own machines** before it goes in the report (INC-06 done; INC-03, INC-04, INC-05 still to do).
 
 ## Roles
 
@@ -147,3 +149,4 @@ _Update this section as work progresses: date, who, what._
 - 2026-11-25 (Defne): Added `PLAN.md` with the full plan, onboarding, code walkthrough and testing tips, imported into this file.
 - 2026-11-29 (Defne): Ezgi (`ezgggi`) and Elif (`elifnons`) invited as collaborators. Defne ran every README step; with PYTHONPATH set the README commands work, so INC-01 corrected to a false positive (minor doc issue). World's hardest puzzle solved in 28,363 tries, matching the README's solution.
 - 2026-11-29 (Defne): Checked the plan against the brief (main source) and Lectures 1–10 (supporting). Nothing off-topic. Role A now also covers combinatorial testing (category-partition + pairwise); Role C renamed to regression + random testing with an automated oracle; requirements written as validated/assumed pre- and postconditions; two optional report sections added. Mapping in `PLAN.md` §6. Lecture notes gitignored.
+- 2026-11-29 (Defne): Role A exploratory experiments E1, E2a, E3, E4 done and written up in `docs/role_a_exploration.md`. INC-06 re-reproduced; new INC-07 (raw traceback for wrong grid shape) and INC-08 (`-p` accepts any value). Next: E2b (letter in file), then formal test cases.
