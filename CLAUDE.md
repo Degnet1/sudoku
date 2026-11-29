@@ -48,9 +48,13 @@ python -m venv venv
 source venv/bin/activate          # Windows PowerShell: venv\Scripts\Activate.ps1
 pip install pytest pytest-cov hypothesis
 
-# Run the program. Use -m: the README's "python sudoku\sudoku_game.py" fails (INC-01)
+# Run the program, either way works:
+# (a) as a module, no setup needed
 python -m sudoku.sudoku_game -a generate -l hard -p 1
 python -m sudoku.sudoku_game -a solve -f files/sudoku_hard.txt -p 1
+# (b) the README way: set PYTHONPATH to the project root first (see INC-01)
+export PYTHONPATH=$(pwd)          # Windows PowerShell: $env:PYTHONPATH = (Get-Location).Path
+python sudoku/sudoku_game.py -a generate -l hard -p 1
 ```
 
 **Existing tests** pass only when run from inside `tests/` (INC-02):
@@ -84,7 +88,7 @@ Template: **ID · description · steps to reproduce · expected vs actual · cau
 
 | ID | Description | Cause | Status |
 |---|---|---|---|
-| INC-01 | README run command `python sudoku\sudoku_game.py …` fails with `ModuleNotFoundError: No module named 'sudoku'` | Running the file directly puts `sudoku/` on the import path, not the project root | Open (workaround: `python -m sudoku.sudoku_game`). Reproduced 2026-11-25, `baseline/01_…` |
+| INC-01 | **Corrected: false positive.** Logged 2026-11-25 as "README run command fails with `ModuleNotFoundError: No module named 'sudoku'`". Re-checked 2026-11-29: following the README fully (set PYTHONPATH first, README line 11) the command works. What remains is a minor documentation issue: setup is shown only for CMD/Linux with the author's hard-coded path `C:\sudoku`, nothing for PowerShell, and no warning that skipping PYTHONPATH gives `ModuleNotFoundError` | Our Step 1 run skipped the README's PYTHONPATH step. Without it, running the file directly puts only `sudoku/` on the import path, not the project root | Corrected (minor doc issue, no code fix or regression test needed). Evidence: `baseline/01_…` (run without PYTHONPATH). Report: example of a false positive caught by re-reproducing |
 | INC-02 | 9 of 16 existing tests fail with `FileNotFoundError` when run from the project root | Tests build paths from `os.getcwd()` (`test_functional_solve.py:29` → `files/`, `test_end_to_end.py:25` → `temp/`); those folders exist only inside `tests/` | Open (candidate fix). Reproduced 2026-11-25, `baseline/04_…` |
 | INC-03 | A grid of only 1s is reported as "solved" in 1 try | Given numbers are never checked against Sudoku rules | Open |
 | INC-04 | A puzzle with two 5s in one row runs 1,000,000 attempts, then crashes with `TooManyTries` | Same root cause as INC-03 | Open |
@@ -136,5 +140,6 @@ _Update this section as work progresses: date, who, what._
 
 - 2026-10-16: Group and topic submitted (Sudoku).
 - 2026-11-25: Plan agreed. Defne starting Step 1.
-- 2026-11-25 (Defne): Step 1 done. Fork `Degnet1/sudoku` (remotes: `origin` = fork, `upstream` = datahappy1). venv with pytest, pytest-cov, hypothesis. Program runs via `-m`; INC-01 and INC-02 reproduced; baseline saved in `baseline/`; test folders created. Still to do: add Ezgi and Elif as collaborators; each teammate clones and runs the tests once on their own machine (PLAN.md §1).
+- 2026-11-25 (Defne): Step 1 done. Fork `Degnet1/sudoku` (remotes: `origin` = fork, `upstream` = datahappy1). venv with pytest, pytest-cov, hypothesis. Program runs via `-m`; INC-01 and INC-02 logged; baseline saved in `baseline/`; test folders created. Still to do: add Ezgi and Elif as collaborators; each teammate clones and runs the tests once on their own machine (PLAN.md §1).
 - 2026-11-25 (Defne): Added `PLAN.md` with the full plan, onboarding, code walkthrough and testing tips, imported into this file.
+- 2026-11-29 (Defne): Ezgi (`ezgggi`) and Elif (`elifnons`) invited as collaborators. Defne ran every README step; with PYTHONPATH set the README commands work, so INC-01 corrected to a false positive (minor doc issue). World's hardest puzzle solved in 28,363 tries, matching the README's solution.

@@ -12,7 +12,7 @@ Recorded by Defne Doğan on **2026-11-25**, Step 1 of the plan in `CLAUDE.md`.
 
 | File | What it shows |
 |---|---|
-| `01_readme_command_INC-01.txt` | README run command fails with `ModuleNotFoundError` (INC-01) |
+| `01_readme_command_INC-01.txt` | README run command, run **without** setting PYTHONPATH first, fails with `ModuleNotFoundError` (INC-01; later found to be a false positive, see note below) |
 | `02_generate_hard.txt` | `python -m sudoku.sudoku_game -a generate -l hard -p 1` works |
 | `03_solve_hard.txt` | Solving `files/sudoku_hard.txt` works: 620 tries |
 | `04_tests_from_root_INC-02.txt` | Existing tests from project root: **9 failed, 7 passed** (INC-02) |
@@ -35,3 +35,5 @@ Recorded by Defne Doğan on **2026-11-25**, Step 1 of the plan in `CLAUDE.md`.
 | **Total** | 221 | 38 | 62 | 7 | **82%** | |
 
 How to reproduce: see "How to run things" in `CLAUDE.md`.
+
+**Note added 2026-11-29:** the raw outputs above are unchanged. On re-checking, `01_…` was run without the README's PYTHONPATH step (README line 11); with PYTHONPATH set to the project root the README command works. INC-01 was therefore corrected to a false positive (see the incident log in `CLAUDE.md`). The coverage numbers are not affected.

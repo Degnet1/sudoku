@@ -37,12 +37,23 @@ Goal: you can run the program and the tests on your own laptop, and you get the 
    git config user.name "Your Name"
    git config user.email "<id>+<username>@users.noreply.github.com"
    ```
-4. Run the program from the **project root** (the README command does not work, see INC-01):
+4. Run the program from the **project root**. Either run it as a module (no setup):
    ```bash
    python -m sudoku.sudoku_game -a generate -l hard -p 1
    python -m sudoku.sudoku_game -a solve -f files/sudoku_hard.txt -p 1
    ```
-   Expect a puzzle, then a solved grid ending `Finished in … in 620 tries`.
+   or the README way, which needs PYTHONPATH set to the project root first (skipping this gives `ModuleNotFoundError`, see INC-01):
+   ```powershell
+   $env:PYTHONPATH = (Get-Location).Path     # Mac: export PYTHONPATH=$(pwd)
+   python sudoku\sudoku_game.py -a solve -f files/sudoku_hard.txt -p 1
+   ```
+   Expect a puzzle, then a solved grid ending `Finished in … in 620 tries`. The world's hardest puzzle (`files/sudoku_worlds_hardest.txt`) takes 28,363 tries and matches the solution in the README.
+
+   To feed a generated puzzle to the solver, the spaces must be removed first (INC-06):
+   ```powershell
+   python sudoku\sudoku_game.py -a generate -l medium -p 1 | Select-Object -First 9 | ForEach-Object { $_ -replace ' ', '' } | Set-Content my_puzzle.txt
+   python sudoku\sudoku_game.py -a solve -f my_puzzle.txt -p 1
+   ```
 5. Run the existing tests **from inside `tests/`** (INC-02):
    ```powershell
    cd tests
@@ -71,7 +82,7 @@ Goal: everyone knows their role and the rules before writing any test.
 ### Step 1: Setup and baseline (25 Nov, Defne) — done
 Goal: the program and tests run, and the starting point is recorded.
 - Forked, cloned, venv with pytest 9.2.0, pytest-cov 7.1.0, hypothesis 6.170.17 (Python 3.14.2).
-- Program runs with `-m`; README command fails (INC-01).
+- Program runs with `-m`. README command was logged as failing (INC-01), but on 29 Nov it turned out we had skipped the README's PYTHONPATH step: with it, the command works. INC-01 is now a corrected false positive (minor doc issue).
 - Tests: 9 failed / 7 passed from the root (INC-02); 16 passed from `tests/`.
 - Baseline coverage: 82% overall, 47% `sudoku_game.py`. Everything is in `baseline/` (see `baseline/README.md`).
 - Test folders created and pushed (commit `127ec3b`).
@@ -104,7 +115,7 @@ Goal: the core of Part 2. Each person writes, runs and records their tests, and 
 6. Re-run coverage after each batch and record the improvement.
 
 **Role C: property-based and regression, in this order**
-1. Regression tests first, one per known bug (INC-01 … INC-06), so there are results early. Mark unfixed bugs with `@pytest.mark.xfail(strict=True)`: the test documents the bug now and fails loudly once it is fixed, so we remember to remove the marker.
+1. Regression tests first, one per known program bug (INC-02 … INC-06; INC-01 was a false positive and needs none), so there are results early. Mark unfixed bugs with `@pytest.mark.xfail(strict=True)`: the test documents the bug now and fails loudly once it is fixed, so we remember to remove the marker.
 2. Hypothesis properties:
    - every solution follows the Sudoku rules
    - the solver never changes the original numbers
