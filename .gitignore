@@ -9,5 +9,10 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Course brief: not ours to publish
+# Course material: not ours to publish
 SEN4013-Project.pdf
+Lecture notes/
+
+# Personal scratch files from exploratory runs
+my_puzzle.txt
+hard_check.txt

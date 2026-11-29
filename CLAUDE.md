@@ -16,6 +16,7 @@ This file gives the context, rules, plan and current status of our SEN4013 Softw
 | Final deadline | **11 December 2026, 17:30**: Part 1 PDF, Part 3 report PDF and Part 4 video, as three separate files on Teams |
 | Our target | Submit on **10 December**; late work loses 10% per day |
 | Grading | Part 1 tools review 35 · Part 2 V&V activities 35 · Part 3 report 20 · Part 4 video 10 |
+| Sources | **1. The brief `SEN4013-Project.pdf` is the main authority** (if anything disagrees with it, the brief wins). 2. The lecture notes (Lectures 1–10) are supporting: use their terms, they add no requirements. Both kept locally only (gitignored). Mapping in `PLAN.md` §6 |
 
 **What the software does:** a Python command-line program that generates Sudoku puzzles at three levels (easy, medium, hard) and solves puzzles read from a text file of 9 lines × 9 digits, where 0 is an empty cell.
 
@@ -102,10 +103,10 @@ INC-03 to INC-06 were found during project selection. Each must be **re-reproduc
 
 Each person owns one testing approach end to end: tests, report section, share of Part 1, and 5 minutes of video.
 
-| | Role A: Functional (black-box) | Role B: Structural (white-box) | Role C: Property-based + Regression |
+| | Role A: Functional (black-box) + Combinatorial | Role B: Structural (white-box) | Role C: Regression + Random testing with automated oracle |
 |---|---|---|---|
 | Owner | _TBD_ | _TBD_ | _TBD_ |
-| Techniques | Equivalence partitioning, boundary values, decision table for CLI options | Branch coverage (pytest-cov), monkeypatching, fixed random seeds | Hypothesis properties; regression tests (`xfail(strict=True)` for open bugs) |
+| Techniques | Equivalence classes (EC IDs), boundary values (BLB…AUB), cause-effect/decision table for the solver; category-partition + pairwise for CLI options | Statement and branch coverage (pytest-cov), monkeypatching, fixed random seeds | Regression tests (`xfail(strict=True)` for open bugs); random testing whose oracle checks postconditions (Hypothesis is the tool; say "property-based" only as the tool's style) |
 | Main targets | File input; solver behaviour on valid/invalid/unsolvable puzzles; CLI combinations | `sudoku_game.py` main and options; `TooManyTries` and no-solution branches; generator masking | Solutions obey the rules; givens preserved; generated puzzles solvable; per-level hidden counts; unique-solution investigation |
 | Also owns | Requirements list + traceability table | Test environment; coverage before/after | Incident log |
 | Part 1 share | Introduction, unit test frameworks | Coverage tools, static analysis, symbolic execution | Property-based/fuzz, mutation testing, CI, AI trends, conclusion |
@@ -126,10 +127,12 @@ Summary below; every task, command and "done when" per step is in `PLAN.md` §2.
 - **Step 6: Submit** (10 Dec). Re-run all tests, check video length, upload 3 separate files. 11 Dec is buffer.
 
 ### Report outline (Part 3)
+The brief requires four parts: introduction (purpose), objectives and scope of the software, test cases and test results, recommendations. Its sample table of contents is "just to give you an idea", so the sections marked *(optional)* below come from that sample, not from a requirement.
+
 1. Introduction: purpose
-2. Validation: 2.1 objectives and scope of the software; 2.2 requirements and traceability (A)
-3. Verification: 3.1 test strategy and why these approaches; 3.2 test environment (B)
-4. Test results: 4.1 functional (A); 4.2 structural (B); 4.3 property-based and regression (C)
+2. Validation: 2.1 objectives and scope of the software; 2.2 requirements and traceability (A); 2.3 software life cycle: V model, where our tests sit *(optional)*
+3. Verification: 3.1 test strategy and why these approaches; 3.2 test environment (B); 3.3 formal verification: pre/postcondition contract for the solver *(optional)*
+4. Test results: 4.1 functional and combinatorial (A); 4.2 structural (B); 4.3 regression and random testing (C)
 5. Test incidents: 5.1 resolved; 5.2 unresolved (C)
 6. Recommendations (all)
 7. Appendix: Student AI Declaration
@@ -143,3 +146,4 @@ _Update this section as work progresses: date, who, what._
 - 2026-11-25 (Defne): Step 1 done. Fork `Degnet1/sudoku` (remotes: `origin` = fork, `upstream` = datahappy1). venv with pytest, pytest-cov, hypothesis. Program runs via `-m`; INC-01 and INC-02 logged; baseline saved in `baseline/`; test folders created. Still to do: add Ezgi and Elif as collaborators; each teammate clones and runs the tests once on their own machine (PLAN.md §1).
 - 2026-11-25 (Defne): Added `PLAN.md` with the full plan, onboarding, code walkthrough and testing tips, imported into this file.
 - 2026-11-29 (Defne): Ezgi (`ezgggi`) and Elif (`elifnons`) invited as collaborators. Defne ran every README step; with PYTHONPATH set the README commands work, so INC-01 corrected to a false positive (minor doc issue). World's hardest puzzle solved in 28,363 tries, matching the README's solution.
+- 2026-11-29 (Defne): Checked the plan against the brief (main source) and Lectures 1–10 (supporting). Nothing off-topic. Role A now also covers combinatorial testing (category-partition + pairwise); Role C renamed to regression + random testing with an automated oracle; requirements written as validated/assumed pre- and postconditions; two optional report sections added. Mapping in `PLAN.md` §6. Lecture notes gitignored.

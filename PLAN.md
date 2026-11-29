@@ -4,6 +4,12 @@ This is the detailed companion to `CLAUDE.md`. `CLAUDE.md` holds the rules, role
 
 Readable summary for people: the shared doc "SEN4013 V&V Project: Plan and Progress" (Defne shares the link).
 
+**Sources, in order of priority:**
+1. **The project brief `SEN4013-Project.pdf`** is the main authority: required parts, grading, deadlines, submission rules, AI policy. If anything here disagrees with the brief, the brief wins.
+2. **The lecture notes (Lectures 1–10)** are a supporting source: we use their terms and techniques so the work reads as this course's, but they do not add requirements.
+
+Both PDFs are kept locally only (gitignored): course material is not ours to publish. Section 6 maps our plan to the lectures.
+
 ---
 
 ## 1. Teammate onboarding (do this first)
@@ -95,6 +101,7 @@ Goal: a numbered list of what the software should do. Every test points back to 
   - **README**, e.g. R5: the generator offers easy, medium and hard levels.
   - **Command-line options**, e.g. R9: `-a` accepts `solve` or `generate`.
 - Add **"expected" requirements the code may not meet**, e.g. "an invalid puzzle is rejected with a clear message", "a generated puzzle has exactly one solution". These produce the validation findings.
+- Write each requirement as a **precondition** (what must be true of the input) or **postcondition** (what the program promises afterwards), as in Lecture 8's catalog-based testing. Mark each precondition **validated** (the program checks it) or **assumed** (the program trusts it). Example: "the given numbers obey Sudoku rules" is an *assumed* precondition the solver never checks, which is the root cause of INC-03 and INC-04.
 - Make a **traceability table**: requirement → test case IDs. Fill it in as tests are written.
 - Done when: about 12–20 numbered requirements everyone agrees on.
 
@@ -102,9 +109,9 @@ Goal: a numbered list of what the software should do. Every test points back to 
 Goal: the core of Part 2. Each person writes, runs and records their tests, and logs every problem in the incident log the moment it is found. **Write Part 1 sections in parallel.**
 
 **Role A: functional (black-box), in this order**
-1. File input (equivalence partitions and boundaries): valid puzzle · 8 / 10 rows · 8 / 10 digits in a row · a letter · digits separated by spaces · an empty file.
-2. Solver behaviour: easy / hard / "world's hardest" puzzles · an already-solved grid · an unsolvable puzzle · invalid starting numbers (two 5s in a row, a grid of only 1s).
-3. Command-line decision table: every combination of `-a` (solve / generate / invalid), `-l` (easy / medium / hard / invalid), `-f` (exists / missing) and `-p` (true / false / odd values). Call this **combinatorial testing** in the report.
+1. File input (equivalence partitions and boundaries): valid puzzle · 8 / 10 rows · 8 / 10 digits in a row · a letter · digits separated by spaces · an empty file. Use Lecture 7 notation: number the classes **EC1, EC2, …** and mark each valid or invalid; name boundary values **BLB, LB, ALB, BUB, UB, AUB** (e.g. rows: 8 = BLB, 9 = LB = UB, 10 = AUB); the test-case table lists which EC IDs each test covers.
+2. Solver behaviour: easy / hard / "world's hardest" puzzles · an already-solved grid · an unsolvable puzzle · invalid starting numbers (two 5s in a row, a grid of only 1s). A **cause-effect graph with a decision table** (Lecture 7) fits here: causes = kind of puzzle, effects = expected output or error.
+3. Command-line options: **combinatorial testing** (named in the brief). Use Lecture 8's **category-partition** method: list each option (`-a`, `-l`, `-f`, `-p`) and its value classes; mark bad values **[error]** (tested once, since error handling bypasses the rest); then cover the remaining combinations **pairwise** instead of all of them. Lecture 8's catalog entry "Enumeration: some value outside the enumerated set" is exactly the `-l banana` / `-p banana` experiment.
 
 **Role B: structural (white-box), in this order**
 1. Open the baseline HTML report (`baseline/coverage_html/index.html`) and list every uncovered branch.
@@ -113,8 +120,11 @@ Goal: the core of Part 2. Each person writes, runs and records their tests, and 
 4. The "no solution" branch: the solver returns `None`; check what the program prints then.
 5. Generator branches: the per-level masking in `_add_row_mask`, with a fixed seed.
 6. Re-run coverage after each batch and record the improvement.
+7. In the report (Lecture 9): give **statement and branch coverage** separately and note that branch coverage *subsumes* statement coverage; justify branches left uncovered (e.g. the `IndexError` branch in `grid.py` is defensive code, an "unsatisfiable obligation"); state that coverage shows thoroughness, not correctness.
 
-**Role C: property-based and regression, in this order**
+**Role C: regression testing + random testing with an automated oracle, in this order**
+
+*Naming:* the brief accepts approaches "covered in the course" and names **regression testing**. "Property-based testing" is not in the brief or the lectures, so in the report call the Hypothesis part **random testing with an automated oracle that checks postconditions/invariants** (Lectures 7 and 10), and mention Hypothesis only as the tool.
 1. Regression tests first, one per known program bug (INC-02 … INC-06; INC-01 was a false positive and needs none), so there are results early. Mark unfixed bugs with `@pytest.mark.xfail(strict=True)`: the test documents the bug now and fails loudly once it is fixed, so we remember to remove the marker.
 2. Hypothesis properties:
    - every solution follows the Sudoku rules
@@ -186,9 +196,29 @@ Found by reading the code on 25 Nov. Line numbers refer to upstream commit `d1b3
 
 ## 5. Why these approaches (points for report section 3.1)
 
-The brief says functional and structural testing are only examples; we may choose any approaches covered in the course and must justify the choice. We use three. Write the justification in our own words; these are the points:
+The brief says functional and structural testing are only examples; we may choose any approaches covered in the course (it names model-based, symbolic execution, data-flow, combinatorial and regression testing) and must briefly justify the choice. Write the justification in our own words; these are the points:
 
 - **Functional:** the program is driven entirely by files and command options, so input/output testing covers what users do; most known bugs were found this way. The CLI decision table is also **combinatorial testing**.
 - **Structural:** we measured a real gap (`sudoku_game.py` at 47%), giving a concrete before/after.
-- **Property-based:** Sudoku has a perfect oracle (rules can be checked without knowing the answer), so many random puzzles can be checked automatically; it suits the random generator.
-- **Regression:** six known bugs and planned fixes in Step 4 need tests that prove the fixes work and nothing else broke.
+- **Combinatorial (named in the brief):** the CLI has four options whose values interact; category-partition plus pairwise keeps the number of tests small but systematic.
+- **Random testing with an automated oracle:** Sudoku has a perfect oracle (rules can be checked without knowing the answer), so many random puzzles can be checked automatically; it suits the random generator. Hypothesis is the tool.
+- **Regression (named in the brief):** six known bugs and planned fixes in Step 4 need tests that prove the fixes work and nothing else broke.
+
+---
+
+## 6. How the plan maps to the lecture notes (supporting source)
+
+The brief comes first (see the top of this file); this table only shows which lecture terms to use.
+
+| Plan item | Lecture | Terms to use |
+|---|---|---|
+| Verification vs validation, requirements | L1 | verification = "built right" (vs spec), validation = "right product" (real needs); fault / error / failure |
+| Software life cycle (optional report section) | L5 | V model; unit / integration / system / regression testing |
+| Role A file input and solver | L7 | equivalence classes EC1…, BLB/LB/ALB/BUB/UB/AUB, cause-effect graph, decision table |
+| Role A CLI | L8 | category-partition, [error] / [single] constraints, pairwise, catalog-based testing, validated vs assumed preconditions |
+| Role B | L6, L9 | control flow graph, statement / branch coverage, adequacy criterion, subsumes, unsatisfiable obligations |
+| Role C | L7, L10 | random testing, oracle, postcondition, invariant |
+| Formal verification (optional report section) | L10 | precondition / postcondition contract (Hoare triple) for `solve_sudoku`; symbolic execution also feeds Role B's Part 1 share |
+| Incident log | L1 | e.g. INC-06: **fault** = `sudoku_game.py:37`, **failure** = valid puzzle rejected with `InvalidGridItem` |
+
+Mutation testing appears in Part 1 (tools review) only, not in Part 2.
