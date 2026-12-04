@@ -16,3 +16,6 @@ Lecture notes/
 # Personal scratch files from exploratory runs
 my_puzzle.txt
 hard_check.txt
+
+# Puzzle files from incident re-runs
+inc0*.txt
