@@ -14,12 +14,12 @@ Each xfail was re-run with `--runxfail` to confirm it fails for its own incident
 
 | Test | Incident | Actual failure today |
 |---|---|---|
-| `test_inc02_original_tests_pass_from_project_root` | INC-02 | original solve tests exit with code 1 from the root |
+| `test_inc02_original_tests_pass_from_project_root` | INC-02 | **resolved 2026-12-04: now passes** (before: original solve tests exited with code 1 from the root) |
 | `test_inc03_grid_of_ones_is_rejected` | INC-03 | did not raise: the grid of 1s is "solved" |
 | `test_inc04a_duplicate_given_is_rejected` | INC-04 | did not raise: returns `None` silently |
 | `test_inc04b_duplicate_given_is_rejected_before_searching` | INC-04 | raises only `TooManyTries` after the search |
 | `test_inc05_unsolvable_puzzle_says_so` | INC-05 | output is `Finished in … in None tries` |
-| `test_inc06_spaces_between_digits_are_accepted` | INC-06 | `InvalidGridItem … ' '` |
+| `test_inc06_spaces_between_digits_are_accepted` | INC-06 | **resolved 2026-12-04: now passes** (before: `InvalidGridItem … ' '`) |
 | `test_inc07_invalid_file_exits_cleanly` | INC-07 | uncaught `CustomException: InvalidGridShape` |
 | `test_inc08_invalid_prettify_value_is_rejected` | INC-08 | did not exit: `-p banana` accepted |
 | `test_inc09_trailing_blank_line_is_accepted` | INC-09 | `InvalidGridShape` |

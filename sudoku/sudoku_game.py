@@ -34,7 +34,7 @@ def run_sudoku_solver(sudoku_to_solve, prettify):
         validate row is a list of integers
         """
         try:
-            row = [int(_) for _ in row.join(row.split())]
+            row = [int(_) for _ in "".join(row.split())]
         except ValueError as val_err:
             raise CustomException("InvalidGridItem {}".format(val_err)) from ValueError
         return row

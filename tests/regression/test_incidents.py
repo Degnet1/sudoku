@@ -37,7 +37,6 @@ def set_argv(monkeypatch, *args):
     monkeypatch.setattr(sys, "argv", ["sudoku_game.py", *args])
 
 
-@pytest.mark.xfail(strict=True, reason="INC-02")
 def test_inc02_original_tests_pass_from_project_root():
     """INC-02: the original solve tests should pass wherever pytest is started."""
     result = subprocess.run(
@@ -82,7 +81,6 @@ def test_inc05_unsolvable_puzzle_says_so(tmp_path, monkeypatch, capsys):
     assert "no solution" in capsys.readouterr().out.lower()
 
 
-@pytest.mark.xfail(strict=True, reason="INC-06")
 def test_inc06_spaces_between_digits_are_accepted(tmp_path):
     """INC-06: the same puzzle written with spaces (as the generator prints it)."""
     path = write(tmp_path, [" ".join(line) for line in EASY])

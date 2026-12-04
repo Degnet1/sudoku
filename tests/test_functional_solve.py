@@ -26,6 +26,6 @@ def test_solve_eval(test_input):
     :param test_input:
     :return:
     """
-    target_file = os.path.join(os.getcwd(), 'files', test_input)
+    target_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'files', test_input)
     solve = run_sudoku_solver(target_file, True)
     assert isinstance(solve, int)

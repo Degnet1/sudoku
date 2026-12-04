@@ -22,7 +22,7 @@ def test_generate_solve_eval(test_input):
     :param test_input:
     :return:
     """
-    target_file = os.sep.join((os.getcwd(), "temp", test_input.value))
+    target_file = os.sep.join((os.path.dirname(os.path.abspath(__file__)), "temp", test_input.value))
 
     with open(target_file, 'w') as f:
         with redirect_stdout(f):

@@ -60,8 +60,8 @@ def write_puzzle(folder, lines, name="puzzle.txt"):
 
 def read_puzzle(path):
     """Read a 9x9 puzzle file into a list of 9 lists of ints."""
-    lines = Path(path).read_text(encoding="utf-8").split()
-    return [[int(ch) for ch in line] for line in lines]
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return [[int(ch) for ch in line.replace(" ", "")] for line in lines if line.strip()]
 
 
 def parse_grid(stdout):

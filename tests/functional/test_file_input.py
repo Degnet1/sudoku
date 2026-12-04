@@ -82,7 +82,6 @@ def test_fi07_letter_rejected_clearly(tmp_path):
     assert rejected_clearly(solve_file(write_puzzle(tmp_path, lines)))
 
 
-@pytest.mark.xfail(strict=True, reason="INC-06: valid puzzle written with spaces is rejected")
 def test_fi08_spaces_between_digits_accepted(tmp_path):
     """FI-08 | EC6 | R4, R9, R10"""
     lines = [" ".join(line) for line in VALID_PUZZLE]
